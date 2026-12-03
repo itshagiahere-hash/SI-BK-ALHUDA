@@ -528,6 +528,7 @@ function renderJournals() {
       <td>${item.result}</td>
       <td>${item.followUp || "-"}</td>
       <td><div class="action-row">
+        <button class="icon-btn" title="Cetak jurnal" onclick="printJournal('${item.id}')"><i class="fa-solid fa-print"></i></button>
         <button class="icon-btn" title="Edit" onclick="editJournal('${item.id}')"><i class="fa-solid fa-pen"></i></button>
         <button class="icon-btn" title="Hapus" onclick="deleteRecord('journals','${item.id}')"><i class="fa-solid fa-trash"></i></button>
       </div></td>
@@ -971,6 +972,54 @@ function printCounseling(counselingId) {
   `);
 }
 
+function printJournal(journalId) {
+  const record = db.journals.find((item) => item.id === journalId);
+  if (!record) return;
+  printHtml(`
+    <section class="print-area official-letter">
+      ${letterHead("JURNAL LAYANAN BIMBINGAN KONSELING")}
+      <p class="letter-number">Nomor: ${documentNumber("journals", record.id, "JR", record.date)}</p>
+
+      <p>Dengan hormat, berikut adalah catatan jurnal layanan Bimbingan dan Konseling SMAIT Al Huda Wonogiri:</p>
+
+      <table class="identity-table">
+        <tr>
+          <td>Nama Siswa / Kelas</td>
+          <td>:</td>
+          <td>${record.studentClass}</td>
+        </tr>
+        <tr>
+          <td>Jenis Layanan</td>
+          <td>:</td>
+          <td>${record.serviceType}</td>
+        </tr>
+      </table>
+
+      <div class="violation-box counseling-print-box">
+        <p>Tanggal Layanan: ${formatDate(record.date)}</p>
+        <p>Materi / Permasalahan: ${record.issue}</p>
+        <p>Hasil Layanan: ${record.result}</p>
+        <p>Follow Up: ${record.followUp || "-"}</p>
+      </div>
+
+      <p>Catatan ini dibuat sebagai dokumentasi layanan Bimbingan dan Konseling sesuai standar penyelenggaraan layanan BK.</p>
+
+      <div class="signature-grid">
+        <div>
+          <p>Mengetahui,</p>
+          <p>Kepala Sekolah</p>
+          <span class="signature-line"></span>
+        </div>
+        <div>
+          <p>Wonogiri, ${formatDate(today())}</p>
+          <p>Guru Pembimbing BK,</p>
+          <span class="signature-line"></span>
+        </div>
+      </div>
+    </section>
+  `);
+}
+
 function printRecap() {
   printHtml(`
     <section class="print-area">
@@ -1147,6 +1196,7 @@ window.deleteUser = deleteUser;
 window.openHistory = openHistory;
 window.printWarning = printWarning;
 window.printCounseling = printCounseling;
+window.printJournal = printJournal;
 
 init();
 
